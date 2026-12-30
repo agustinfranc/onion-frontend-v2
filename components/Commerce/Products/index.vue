@@ -76,6 +76,21 @@
             @on-show-image-dialog="showImageDialog"
           />
 
+          <!-- Editorial horizontal slider for slideable=1 photo subrubros -->
+          <div
+            v-else-if="isSlideableCarousel(subrubro)"
+            :id="getSubrubroAnchor(subrubro)"
+            class="onion-wrap onion-subblock"
+          >
+            <CommerceProductsCarousel
+              :products="subrubro.products"
+              :heading="!subrubro.is_general ? subrubro.name : ''"
+              :shared-prices="getSharedSubrubroPrices(subrubro.products)"
+              @on-open-selected-item-dialog="navigateToProductPage"
+              @on-show-image-dialog="showImageDialog"
+            />
+          </div>
+
           <!-- Standard editorial block (photo rows or text-only ledger) -->
           <div
             v-else
@@ -192,6 +207,16 @@ function isWholeRubroSpotlight(rubro: Rubro): boolean {
   return (
     rubro.subrubros.length > 0 &&
     rubro.subrubros.every((s) => spotlightSubrubroIds.value.has(s.id))
+  );
+}
+
+function isSlideableCarousel(subrubro: Subrubro): boolean {
+  if (search.value?.trim()) return false;
+  const isSlideable = Boolean(subrubro.commerces?.[0]?.pivot?.slideable);
+  return (
+    isSlideable &&
+    subrubro.products.length >= 2 &&
+    hasRealProductImages(subrubro.products)
   );
 }
 
