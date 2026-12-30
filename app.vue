@@ -4,7 +4,7 @@
       <NuxtPage />
     </v-main>
 
-    <v-footer v-if="commerce?.has_footer" app class="w-100">
+    <v-footer v-if="commerce?.has_footer && !isMenuRoute" app class="w-100">
       <div class="d-flex justify-space-between align-center w-100">
         <div class="text-left">
           <span>&copy; 2020 - </span>
@@ -58,15 +58,21 @@
 
 <script setup lang="ts">
 import { useTheme } from "vuetify";
+import type { Commerce } from "./interfaces/commerce";
 import type { Order } from "./interfaces/order";
+
+const route = useRoute();
+const isMenuRoute = computed(() => route.name === "commerce");
 
 const { setLocale, locale, getBrowserLocale } = useI18n();
 
 const browserLocale = getBrowserLocale() as "en" | "es" | "ar";
 
-if (browserLocale) {
-  setLocale(browserLocale);
-}
+onMounted(() => {
+  if (browserLocale && browserLocale !== locale.value) {
+    setLocale(browserLocale);
+  }
+});
 
 const i18nHead = useLocaleHead({
   addSeoAttributes: {

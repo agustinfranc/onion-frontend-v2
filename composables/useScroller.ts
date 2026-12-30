@@ -1,9 +1,10 @@
 export function useScroller() {
   function scrollTo(elementId: string) {
-    const element = document.getElementById(elementId);
+    const cleanId = elementId.replace(/^#/, "");
+    const element = document.getElementById(cleanId);
 
     if (element) {
-      element.scrollIntoView();
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 

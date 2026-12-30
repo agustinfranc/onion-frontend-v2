@@ -29,12 +29,21 @@ const cart = useState<CartProduct[]>("cart");
 
 if (!commerce.value) {
   // Calls fast endpoint in the server side to get commerce fullname and covers
-  const { data: commerceMetadata } = await useFetch(
+  const { data: commerceMetadata } = await useFetch<Commerce>(
     `${apiUrl}/${route.params.commerce}?simplified=true`,
     {
       key: "commerceMetadata",
     }
   );
+
+  onMounted(() => {
+    if (
+      commerceMetadata.value &&
+      typeof commerceMetadata.value.dark_theme === "boolean"
+    ) {
+      theme.change(commerceMetadata.value.dark_theme ? "dark" : "light");
+    }
+  });
 
   const url = `${apiUrl}/${route.params.commerce}`;
 
@@ -52,7 +61,7 @@ if (!commerce.value) {
     },
   });
 
-  commerceMetadata.value &&
+  if (commerceMetadata.value) {
     useHead({
       title: `${commerceMetadata.value.fullname} | Onion`,
       titleTemplate: `${commerceMetadata.value.fullname} | Onion`,
@@ -93,6 +102,7 @@ if (!commerce.value) {
         },
       ],
     });
+  }
 }
 </script>
 

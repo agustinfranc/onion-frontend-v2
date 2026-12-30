@@ -1,0 +1,168 @@
+/* Onion Editorial Menu Design System (inspired by Marlon · Carta) */
+
+:root {
+  --onion-carbon: #231f20;
+  --onion-damasco: #fcbb7c;
+  --onion-azul: #0d4a5e;
+  --onion-azul-glow: #14607a;
+  --onion-ladrillo: #7e412d;
+  --onion-neon: #ff4a3d;
+  --onion-neon-stroke: #ff6a5c;
+
+  --onion-font-display: "Big Shoulders Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --onion-font-kicker: "Barlow Condensed", "Big Shoulders Display", sans-serif;
+  --onion-font-body: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Default light theme surface tokens */
+  --onion-bg: #ffffff;
+  --onion-surface: #f7f4f2;
+  --onion-ink: #231f20;
+  --onion-soft: #625b5c;
+  --onion-line: #e2dcda;
+  --onion-price: #7e412d;
+  --onion-chip-bg: rgba(35, 31, 32, 0.06);
+  --onion-chip-border: rgba(35, 31, 32, 0.14);
+}
+
+.v-theme--dark,
+[data-onion-theme="dark"] {
+  --onion-bg: #1b1a1b;
+  --onion-surface: #262324;
+  --onion-ink: #ffffff;
+  --onion-soft: #c9c1bf;
+  --onion-line: #453e3f;
+  --onion-price: #fcbb7c;
+  --onion-chip-bg: rgba(255, 255, 255, 0.07);
+  --onion-chip-border: rgba(255, 255, 255, 0.14);
+}
+
+.v-theme--light,
+[data-onion-theme="light"] {
+  --onion-bg: #ffffff;
+  --onion-surface: #f7f4f2;
+  --onion-ink: #231f20;
+  --onion-soft: #625b5c;
+  --onion-line: #e2dcda;
+  --onion-price: #7e412d;
+  --onion-chip-bg: rgba(35, 31, 32, 0.06);
+  --onion-chip-border: rgba(35, 31, 32, 0.14);
+}
+
+/* Keep Vuetify app background synced cleanly with our editorial canvas */
+.onion-carta {
+  min-height: 100dvh;
+  background-color: var(--onion-bg);
+  color: var(--onion-ink);
+  font-family: var(--onion-font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.onion-carta *,
+.onion-carta *::before,
+.onion-carta *::after {
+  box-sizing: border-box;
+}
+
+.onion-wrap {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* Smooth anchor scrolling offset for sticky nav */
+html {
+  scroll-padding-top: 64px;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .onion-carta *,
+  .onion-carta *::before,
+  .onion-carta *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Editorial typography primitives */
+.onion-display {
+  font-family: var(--onion-font-display);
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.onion-section-title {
+  font-family: var(--onion-font-display);
+  font-weight: 700;
+  font-size: clamp(38px, 12.2vw, 88px);
+  line-height: 0.96;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--onion-ink);
+}
+
+.onion-subgroup-title {
+  font-family: var(--onion-font-display);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--onion-price);
+  margin: 32px 0 16px;
+}
+
+.onion-shared-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 22px;
+  margin: 10px 0 22px;
+  font-family: var(--onion-font-body);
+  font-size: 16px;
+  color: var(--onion-ink);
+
+  .onion-size-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .onion-size-price {
+    font-family: var(--onion-font-display);
+    font-weight: 700;
+    font-size: 27px;
+    line-height: 1.1;
+    letter-spacing: 0.025em;
+    color: var(--onion-price);
+  }
+}
+
+.onion-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-family: var(--onion-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  background: var(--onion-damasco);
+  color: var(--onion-carbon);
+}
+
+.onion-pill-badge--disabled {
+  background: #c6362c;
+  color: #ffffff;
+}

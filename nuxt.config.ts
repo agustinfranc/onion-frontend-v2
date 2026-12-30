@@ -2,16 +2,40 @@
 export default defineNuxtConfig({
   compatibilityDate: "2024-04-03",
   devtools: { enabled: true },
+  app: {
+    head: {
+      link: [
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        {
+          rel: "preconnect",
+          href: "https://fonts.gstatic.com",
+          crossorigin: "",
+        },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Big+Shoulders+Display:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap",
+        },
+      ],
+    },
+  },
   modules: [
     "vuetify-nuxt-module",
     "@nuxt/eslint",
     "@pinia/nuxt",
     "@nuxtjs/i18n",
   ],
+  vuetify: {
+    vuetifyOptions: {
+      theme: {
+        defaultTheme: "light",
+      },
+    },
+  },
   css: [
     "~/assets/css/main.scss",
     "~/assets/css/helpers.scss",
     "~/assets/css/vuetify.css",
+    "~/assets/css/editorial.scss",
   ],
   i18n: {
     locales: [

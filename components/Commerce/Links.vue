@@ -1,60 +1,15 @@
 <template>
-  <div>
+  <div v-if="links.length" class="onion-links" :class="`onion-links--${variant}`">
     <a
-      v-if="commerce.whatsapp_number"
-      :href="`https://wa.me/${commerce.whatsapp_number}/`"
-      target="_blank"
+      v-for="link in links"
+      :key="link.key"
+      :href="link.href"
+      :target="link.external ? '_blank' : undefined"
+      :rel="link.external ? 'noopener noreferrer' : undefined"
+      class="onion-link-pill"
     >
-      <v-icon class="mx-1" size="24px">mdi-whatsapp</v-icon>
-    </a>
-
-    <a v-if="commerce.phone_number" :href="`tel:${commerce.phone_number}`">
-      <v-icon class="mx-1" size="24px">mdi-phone</v-icon>
-    </a>
-
-    <a
-      v-if="commerce.instagram_account"
-      :href="`https://www.instagram.com/${commerce.instagram_account}/`"
-      target="_blank"
-    >
-      <v-icon class="mx-1" size="24px">mdi-instagram</v-icon>
-    </a>
-
-    <a
-      v-if="commerce.facebook_account"
-      :href="`https://www.facebook.com/${commerce.facebook_account}/`"
-      target="_blank"
-    >
-      <v-icon class="mx-1" size="24px">mdi-facebook</v-icon>
-    </a>
-
-    <a
-      v-if="commerce.tiktok_account"
-      :href="`https://tiktok.com/${commerce.tiktok_account}/`"
-      target="_blank"
-      style="position: relative; top: 4px"
-    >
-      <img
-        width="22"
-        height="22"
-        src="https://sf16-scmcdn-va.ibytedtos.com/goofy/tiktok/web/node/_next/static/images/logo-dark-e95da587b6efa1520dcd11f4b45c0cf6.svg"
-      />
-    </a>
-
-    <a
-      v-if="commerce.youtube_account"
-      :href="`https://www.youtube.com/c/${commerce.youtube_account}/`"
-      target="_blank"
-    >
-      <v-icon class="mx-1" size="24px">mdi-youtube</v-icon>
-    </a>
-
-    <a
-      v-if="commerce.maps_account"
-      :href="commerce.maps_account"
-      target="_blank"
-    >
-      <v-icon class="mx-1" size="24px">mdi-google-maps</v-icon>
+      <v-icon :icon="link.icon" :size="variant === 'footer' ? 18 : 16" />
+      <span>{{ link.label }}</span>
     </a>
   </div>
 </template>
@@ -62,5 +17,187 @@
 <script setup lang="ts">
 import type { Commerce } from "~/interfaces/commerce";
 
+const props = withDefaults(
+  defineProps<{
+    variant?: "hero" | "footer";
+  }>(),
+  {
+    variant: "hero",
+  }
+);
+
+const { t } = useI18n();
 const commerce = useState<Commerce>("commerce");
+
+interface SocialLink {
+  key: string;
+  label: string;
+  href: string;
+  icon: string;
+  external: boolean;
+}
+
+const links = computed<SocialLink[]>(() => {
+  const c = commerce.value;
+  if (!c) return [];
+
+  const result: SocialLink[] = [];
+
+  if (c.whatsapp_number) {
+    result.push({
+      key: "whatsapp",
+      label: "WhatsApp",
+      href: `https://wa.me/${c.whatsapp_number}/`,
+      icon: "mdi-whatsapp",
+      external: true,
+    });
+  }
+
+  if (c.instagram_account) {
+    result.push({
+      key: "instagram",
+      label: "Instagram",
+      href: `https://www.instagram.com/${c.instagram_account}/`,
+      icon: "mdi-instagram",
+      external: true,
+    });
+  }
+
+  if (c.maps_account) {
+    result.push({
+      key: "maps",
+      label: t("Directions"),
+      href: c.maps_account,
+      icon: "mdi-map-marker-outline",
+      external: true,
+    });
+  }
+
+  if (c.phone_number) {
+    result.push({
+      key: "phone",
+      label: t("Call"),
+      href: `tel:${c.phone_number}`,
+      icon: "mdi-phone-outline",
+      external: false,
+    });
+  }
+
+  if (c.facebook_account) {
+    result.push({
+      key: "facebook",
+      label: "Facebook",
+      href: `https://www.facebook.com/${c.facebook_account}/`,
+      icon: "mdi-facebook",
+      external: true,
+    });
+  }
+
+  if (c.tiktok_account) {
+    result.push({
+      key: "tiktok",
+      label: "TikTok",
+      href: `https://tiktok.com/${c.tiktok_account}/`,
+      icon: "mdi-music-note",
+      external: true,
+    });
+  }
+
+  if (c.youtube_account) {
+    result.push({
+      key: "youtube",
+      label: "YouTube",
+      href: `https://www.youtube.com/c/${c.youtube_account}/`,
+      icon: "mdi-youtube",
+      external: true,
+    });
+  }
+
+  return result;
+});
+
+// Keep props referenced cleanly
+void props;
 </script>
+
+<style scoped lang="scss">
+.onion-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.onion-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: transform 0.16s ease, background-color 0.16s ease,
+    border-color 0.16s ease, opacity 0.16s ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.onion-links--hero {
+  .onion-link-pill {
+    padding: 8px 14px;
+    background: rgba(20, 20, 22, 0.56);
+    border: 1px solid rgba(252, 187, 124, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-family: var(--onion-font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1;
+
+    :deep(.v-icon) {
+      color: var(--onion-damasco);
+    }
+
+    &:hover {
+      background: rgba(20, 20, 22, 0.78);
+      border-color: var(--onion-damasco);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--onion-damasco);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.onion-links--footer {
+  gap: 10px 12px;
+
+  .onion-link-pill {
+    padding: 13px 20px;
+    background: var(--onion-damasco);
+    color: var(--onion-carbon);
+    font-family: var(--onion-font-display);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+
+    :deep(.v-icon) {
+      color: var(--onion-carbon);
+    }
+
+    &:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+  }
+}
+</style>

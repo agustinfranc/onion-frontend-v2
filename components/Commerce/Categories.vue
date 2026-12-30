@@ -1,111 +1,357 @@
 <template>
-  <div
-    id="categories--top-bar"
-    class="bg-background position-sticky top-0 z-1"
-    :class="{ 'bg-background': !props.isTitleIntersecting }"
-  >
-    <v-container
-      v-if="newHeaderConcept && (!props.isTitleIntersecting || search)"
-      class="pb-0 pt-2 d-flex align-center"
-    >
-      <v-text-field
-        v-model="search"
-        clearable
-        hide-details
-        single-line
-        flat
-        class="mr-11"
-        density="compact"
-        prepend-inner-icon="mdi-magnify"
-        variant="solo-filled"
-        :label="$t('Search')"
-      />
-
-      <CommerceLinks v-if="!props.isTitleIntersecting" />
-    </v-container>
-
-    <v-container class="py-2 pr-0">
-      <v-chip-group v-if="!newHeaderConcept" v-model="selection" column>
-        <v-chip
+  <nav id="nav" class="onion-nav" :aria-label="$t('Categories')">
+    <div class="onion-nav__bar">
+      <div ref="scrollerRef" class="onion-nav__links">
+        <a
           v-for="rubro in filteredCategories"
-          :key="rubro.link_name ?? rubro.name"
-          size="small"
-          color="orange"
-          :value="rubro.link_name"
+          :key="rubro.link_name ?? rubro.id"
+          :href="`#${rubro.link_name}`"
+          :data-category="rubro.link_name"
+          class="onion-nav__link"
+          :class="{ 'is-active': activeCategory === rubro.link_name }"
+          @click.prevent="onSelectCategory(rubro.link_name)"
         >
-          <nuxt-link
-            replace
-            :to="{ query: { category: rubro.link_name } }"
-            @click="scrollTo(rubro.link_name)"
-          >
-            <span class="v-chip__personalized">{{ rubro.name }}</span>
-          </nuxt-link>
-        </v-chip>
-      </v-chip-group>
+          {{ rubro.name }}
+        </a>
+      </div>
 
-      <v-slide-group v-else v-model="selection" center-active>
-        <v-slide-group-item
-          v-for="rubro in filteredCategories"
-          :key="rubro.link_name ?? rubro.name"
-          v-slot="{ isSelected }"
-          :value="rubro.link_name"
+      <div class="onion-nav__actions">
+        <button
+          type="button"
+          class="onion-nav__search-btn"
+          :class="{ 'is-open': searchOpen || Boolean(search) }"
+          :aria-expanded="searchOpen"
+          :aria-label="$t('Search')"
+          @click="toggleSearch"
         >
-          <v-chip class="ma-1" :color="isSelected ? 'orange' : undefined">
-            <nuxt-link
-              replace
-              :to="{ query: { category: rubro.link_name } }"
-              @click="scrollTo(rubro.link_name)"
-            >
-              <span class="v-chip__personalized">{{ rubro.name }}</span>
-            </nuxt-link>
-          </v-chip>
-        </v-slide-group-item>
-      </v-slide-group>
-    </v-container>
+          <v-icon :icon="searchOpen ? 'mdi-close' : 'mdi-magnify'" size="20" />
+          <span
+            v-if="search && !searchOpen"
+            class="onion-nav__search-dot"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    </div>
 
-    <v-divider />
-  </div>
+    <div v-if="searchOpen" class="onion-nav__search-drawer">
+      <div class="onion-wrap onion-nav__search-inner">
+        <v-icon icon="mdi-magnify" size="19" class="onion-nav__search-icon" />
+        <input
+          ref="searchInputRef"
+          v-model="search"
+          type="search"
+          class="onion-nav__search-input"
+          :placeholder="$t('Search menu')"
+          :aria-label="$t('Search')"
+          @keydown.esc="closeSearch"
+        >
+        <span v-if="search" class="onion-nav__search-count">
+          {{ matchingCount }}
+        </span>
+        <button
+          v-if="search"
+          type="button"
+          class="onion-nav__search-clear"
+          :aria-label="$t('Clear search')"
+          @click="clearSearch"
+        >
+          <v-icon icon="mdi-close-circle" size="18" />
+        </button>
+      </div>
+    </div>
+  </nav>
 </template>
 
 <script setup lang="ts">
 import type { Rubro } from "~/interfaces/commerce";
 
-const newHeaderConcept = inject<Ref>("newHeaderConcept", ref());
-
-const props = defineProps({
-  isTitleIntersecting: Boolean,
-});
-
 const search = useStore("search") as Ref<string>;
-
 const filteredCategories = useStore("filteredCategories") as ComputedRef<
   Rubro[]
 >;
 
-const { scrollTo } = useScroller();
 const route = useRoute();
-const selection = ref(route.query.category);
+const { scrollTo } = useScroller();
 
-watch(
-  () => route.query,
-  async () => {
-    selection.value = route.query.category;
-  }
+const scrollerRef = ref<HTMLElement | null>(null);
+const searchInputRef = ref<HTMLInputElement | null>(null);
+const searchOpen = ref(false);
+
+const activeCategoryState = useState<string>("activeCategory", () => "");
+const scrollLockUntil = useState<number>("scrollLockUntil", () => 0);
+
+const activeCategory = computed<string>(() => {
+  if (activeCategoryState.value) return activeCategoryState.value;
+  const fromQuery = route.query.category?.toString();
+  if (fromQuery) return fromQuery;
+  return filteredCategories.value[0]?.link_name ?? "";
+});
+
+const matchingCount = computed(() =>
+  filteredCategories.value.reduce(
+    (total, rubro) =>
+      total +
+      rubro.subrubros.reduce((subTotal, sub) => subTotal + sub.products.length, 0),
+    0
+  )
 );
 
-onMounted(() => {
-  if (!newHeaderConcept.value) {
-    const categoriesTopBar = document.querySelector(
-      "#categories--top-bar"
-    ) as HTMLElement;
+function onSelectCategory(linkName: string) {
+  if (!linkName) return;
+  activeCategoryState.value = linkName;
+  scrollLockUntil.value = Date.now() + 750;
 
-    document.documentElement.style.scrollPaddingTop = `${categoriesTopBar.offsetHeight}px`;
+  if (import.meta.client) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("category", linkName);
+    window.history.replaceState(window.history.state, "", url.toString());
   }
+
+  scrollTo(linkName);
+}
+
+function toggleSearch() {
+  searchOpen.value = !searchOpen.value;
+  if (searchOpen.value) {
+    nextTick(() => {
+      searchInputRef.value?.focus();
+    });
+  }
+}
+
+function clearSearch() {
+  search.value = "";
+  nextTick(() => {
+    searchInputRef.value?.focus();
+  });
+}
+
+function closeSearch() {
+  if (search.value) {
+    search.value = "";
+  } else {
+    searchOpen.value = false;
+  }
+}
+
+watch(activeCategory, (category) => {
+  if (!import.meta.client || !category || !scrollerRef.value) return;
+  const scroller = scrollerRef.value;
+  const activeEl = scroller.querySelector<HTMLElement>(
+    `[data-category="${CSS.escape(category)}"]`
+  );
+  if (!activeEl) return;
+
+  // Scroll ONLY the horizontal nav container — never touch vertical page scroll
+  const targetLeft =
+    activeEl.offsetLeft - scroller.clientWidth / 2 + activeEl.clientWidth / 2;
+  scroller.scrollTo({
+    left: Math.max(0, targetLeft),
+    behavior: "smooth",
+  });
 });
 </script>
 
-<style>
-html {
-  scroll-padding-top: 105px;
+<style scoped lang="scss">
+.onion-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--onion-carbon);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.24);
+}
+
+.onion-nav__bar {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.onion-nav__links {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 28px 0 12px;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 1180px) {
+    .onion-nav__link:first-child {
+      margin-inline-start: auto;
+    }
+
+    .onion-nav__link:last-child {
+      margin-inline-end: auto;
+    }
+  }
+}
+
+.onion-nav__link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  height: 48px;
+  font-family: var(--onion-font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.86);
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: #ffffff;
+  }
+
+  &.is-active {
+    color: var(--onion-damasco);
+    border-bottom-color: var(--onion-damasco);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--onion-damasco);
+    outline-offset: -3px;
+  }
+}
+
+.onion-nav__actions {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 10px;
+  background: var(--onion-carbon);
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    background: linear-gradient(90deg, rgba(35, 31, 32, 0), var(--onion-carbon));
+    pointer-events: none;
+  }
+}
+
+.onion-nav__search-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover,
+  &.is-open {
+    border-color: var(--onion-damasco);
+    color: var(--onion-damasco);
+    background: rgba(252, 187, 124, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--onion-damasco);
+    outline-offset: 2px;
+  }
+}
+
+.onion-nav__search-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--onion-damasco);
+}
+
+.onion-nav__search-drawer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 16px 12px;
+  background: #1b1819;
+}
+
+.onion-nav__search-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 0 12px;
+  height: 42px;
+  transition: border-color 0.15s ease;
+
+  &:focus-within {
+    border-color: var(--onion-damasco);
+  }
+}
+
+.onion-nav__search-icon {
+  color: var(--onion-damasco);
+  flex-shrink: 0;
+}
+
+.onion-nav__search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--onion-font-body);
+  font-size: 15px;
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.52);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.onion-nav__search-count {
+  font-family: var(--onion-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--onion-damasco);
+  padding: 0 4px;
+}
+
+.onion-nav__search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  padding: 2px;
+
+  &:hover {
+    color: #ffffff;
+  }
 }
 </style>
