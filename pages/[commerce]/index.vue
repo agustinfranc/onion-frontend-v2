@@ -21,7 +21,7 @@ import type { Commerce } from "~/interfaces/commerce";
 
 const theme = useTheme();
 const { t } = useI18n();
-const config = useRuntimeConfig();
+const apiUrl = useApiUrl();
 const route = useRoute();
 const commerce = useState<Commerce>("commerce");
 
@@ -30,16 +30,13 @@ const cart = useState<CartProduct[]>("cart");
 if (!commerce.value) {
   // Calls fast endpoint in the server side to get commerce fullname and covers
   const { data: commerceMetadata } = await useFetch(
-    `${config.public.apiUrl}/${route.params.commerce}?simplified=true`,
+    `${apiUrl}/${route.params.commerce}?simplified=true`,
     {
       key: "commerceMetadata",
     }
   );
 
-  const url =
-    config.public.useDynamicApiUrl && window?.location?.host
-      ? `https://api.${window?.location?.host}/api/${route.params.commerce}`
-      : `${config.public.apiUrl}/${route.params.commerce}`;
+  const url = `${apiUrl}/${route.params.commerce}`;
 
   // Calls full commerce endpoint
   useLazyFetch<Commerce>(url, {
@@ -50,7 +47,7 @@ if (!commerce.value) {
     onResponse({ response }) {
       if (response?._data) {
         commerce.value = response._data;
-        theme.global.name.value = response._data.dark_theme ? "dark" : "light";
+        theme.change(response._data.dark_theme ? "dark" : "light");
       }
     },
   });
