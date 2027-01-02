@@ -24,8 +24,6 @@
 
       <h1 class="onion-hero__title">{{ commerce.fullname }}</h1>
 
-      <p class="onion-hero__kicker">{{ $t("Digital menu") }}</p>
-
       <div class="onion-hero__links">
         <CommerceLinks variant="hero" />
       </div>
@@ -126,18 +124,6 @@ const avatarError = ref(false);
   margin: 0;
   text-shadow: 0 0 8px rgba(255, 214, 150, 0.45),
     0 0 24px rgba(255, 186, 110, 0.35), 0 4px 16px rgba(0, 0, 0, 0.35);
-}
-
-.onion-hero__kicker {
-  font-family: var(--onion-font-kicker);
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 1.2;
-  letter-spacing: 0.32em;
-  text-indent: 0.32em;
-  text-transform: uppercase;
-  color: var(--onion-damasco);
-  margin: 14px 0 0;
 }
 
 .onion-hero__links {
