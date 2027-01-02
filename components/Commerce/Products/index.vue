@@ -13,7 +13,7 @@
       <!-- Case 1: Entire rubro is a full-bleed terracotta spotlight band -->
       <section
         v-if="isWholeRubroSpotlight(rubro)"
-        :id="rubro.link_name"
+        :id="getRubroAnchor(rubro)"
         class="onion-category onion-spotlight-group"
       >
         <div class="onion-wrap">
@@ -37,7 +37,7 @@
       <!-- Case 2: Standard editorial section (may contain spotlight subrubros inside) -->
       <section
         v-else
-        :id="rubro.link_name"
+        :id="getRubroAnchor(rubro)"
         :data-rubro-id="rubro.id"
         class="onion-category onion-list-section"
         :class="{
@@ -150,7 +150,11 @@
 
 <script setup lang="ts">
 import type { ComponentPublicInstance } from "vue";
-import { useScroller } from "@/composables/useScroller";
+import {
+  getRubroAnchor,
+  getSubrubroAnchor,
+  useScroller,
+} from "@/composables/useScroller";
 import type { Commerce, Product, Rubro, Subrubro } from "~/interfaces/commerce";
 
 const localeRoute = useLocaleRoute();
@@ -245,10 +249,6 @@ function hasSubbar(rubro: Rubro): boolean {
   return getNamedSubrubros(rubro).length >= 2 && !search.value?.trim();
 }
 
-function getSubrubroAnchor(subrubro: Subrubro): string {
-  return subrubro.link_name || `sub-${subrubro.id}`;
-}
-
 const activeSubrubroByRubro = ref<Record<number, string>>({});
 const subbarTrackRefs = new Map<number, HTMLElement>();
 
@@ -292,9 +292,7 @@ function onSelectSubrubro(rubro: Rubro, subrubro: Subrubro) {
   const anchor = getSubrubroAnchor(subrubro);
   if (!anchor) return;
 
-  if (rubro.link_name) {
-    activeCategory.value = rubro.link_name;
-  }
+  activeCategory.value = getRubroAnchor(rubro);
   activeSubrubroByRubro.value[rubro.id] = anchor;
   scrollLockUntil.value = Date.now() + 1200;
   // Center horizontally synchronously without smooth animation so Chromium
@@ -408,8 +406,8 @@ onMounted(() => {
     activeCategory.value = initialCategory;
     scrollLockUntil.value = Date.now() + 750;
     nextTick(() => scrollTo(initialCategory));
-  } else if (filteredCategories.value[0]?.link_name) {
-    activeCategory.value = filteredCategories.value[0].link_name;
+  } else if (filteredCategories.value[0]) {
+    activeCategory.value = getRubroAnchor(filteredCategories.value[0]);
   }
 
   window.addEventListener("scroll", onWindowScroll, { passive: true });

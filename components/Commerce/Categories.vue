@@ -4,12 +4,12 @@
       <div ref="scrollerRef" class="onion-nav__links">
         <a
           v-for="rubro in filteredCategories"
-          :key="rubro.link_name ?? rubro.id"
-          :href="`#${rubro.link_name}`"
-          :data-category="rubro.link_name"
+          :key="getRubroAnchor(rubro)"
+          :href="`#${getRubroAnchor(rubro)}`"
+          :data-category="getRubroAnchor(rubro)"
           class="onion-nav__link"
-          :class="{ 'is-active': activeCategory === rubro.link_name }"
-          @click.prevent="onSelectCategory(rubro.link_name)"
+          :class="{ 'is-active': activeCategory === getRubroAnchor(rubro) }"
+          @click.prevent="onSelectCategory(getRubroAnchor(rubro))"
         >
           {{ rubro.name }}
         </a>
@@ -85,7 +85,8 @@ const activeCategory = computed<string>(() => {
   if (activeCategoryState.value) return activeCategoryState.value;
   const fromQuery = route.query.category?.toString();
   if (fromQuery) return fromQuery;
-  return filteredCategories.value[0]?.link_name ?? "";
+  const first = filteredCategories.value[0];
+  return first ? getRubroAnchor(first) : "";
 });
 
 const matchingCount = computed(() =>

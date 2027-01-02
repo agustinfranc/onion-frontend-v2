@@ -1,3 +1,17 @@
+export function getRubroAnchor(rubro: {
+  id: number;
+  link_name?: string | null;
+}): string {
+  return rubro.link_name || `rubro-${rubro.id}`;
+}
+
+export function getSubrubroAnchor(subrubro: {
+  id: number;
+  link_name?: string | null;
+}): string {
+  return subrubro.link_name || `sub-${subrubro.id}`;
+}
+
 export function useScroller() {
   function scrollTo(elementId: string, offset = 48) {
     if (!import.meta.client) return;

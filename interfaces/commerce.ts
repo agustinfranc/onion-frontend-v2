@@ -11,7 +11,7 @@ export interface Subrubro {
 export interface Rubro {
   id: number;
   name: string;
-  link_name: string;
+  link_name: string | null;
   pivot: RubroPivot;
   subrubros: Subrubro[];
 }
