@@ -19,7 +19,7 @@ import type { Commerce } from "~/interfaces/commerce";
 
 const props = withDefaults(
   defineProps<{
-    variant?: "hero" | "footer";
+    variant?: "hero" | "surface" | "footer";
   }>(),
   {
     variant: "hero",
@@ -166,6 +166,35 @@ void props;
 
     &:focus-visible {
       outline: 2px solid var(--onion-damasco);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.onion-links--surface {
+  .onion-link-pill {
+    padding: 8px 14px;
+    background: var(--onion-chip-bg);
+    border: 1px solid var(--onion-chip-border);
+    color: var(--onion-ink);
+    font-family: var(--onion-font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+
+    :deep(.v-icon) {
+      color: var(--onion-price);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--onion-price);
+        color: var(--onion-price);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--onion-price);
       outline-offset: 2px;
     }
   }

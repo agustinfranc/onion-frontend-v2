@@ -16,7 +16,9 @@
         >
       </div>
 
-      <p class="onion-footer__brand">{{ commerce.fullname }}</p>
+      <p v-if="commerce.fullname?.trim()" class="onion-footer__brand">
+        {{ commerce.fullname }}
+      </p>
 
       <div class="onion-footer__links">
         <CommerceLinks variant="footer" />
