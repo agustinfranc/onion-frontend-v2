@@ -236,9 +236,7 @@ void props;
 .onion-spot-card__img {
   grid-area: 1 / 1;
   width: 100%;
-  height: 100%;
-  min-height: 360px;
-  max-height: 430px;
+  height: 380px;
   object-fit: cover;
   display: block;
   transition: transform 0.35s ease;

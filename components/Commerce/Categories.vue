@@ -100,7 +100,7 @@ const matchingCount = computed(() =>
 function onSelectCategory(linkName: string) {
   if (!linkName) return;
   activeCategoryState.value = linkName;
-  scrollLockUntil.value = Date.now() + 750;
+  scrollLockUntil.value = Date.now() + 1200;
 
   if (import.meta.client) {
     const url = new URL(window.location.href);
@@ -108,7 +108,7 @@ function onSelectCategory(linkName: string) {
     window.history.replaceState(window.history.state, "", url.toString());
   }
 
-  scrollTo(linkName);
+  scrollTo(linkName, 48);
 }
 
 function toggleSearch() {
@@ -143,12 +143,14 @@ watch(activeCategory, (category) => {
   );
   if (!activeEl) return;
 
-  // Scroll ONLY the horizontal nav container — never touch vertical page scroll
+  // Scroll ONLY the horizontal nav container — avoid smooth scroll during active
+  // vertical smooth navigation so Chromium does not cancel window.scrollTo()
   const targetLeft =
     activeEl.offsetLeft - scroller.clientWidth / 2 + activeEl.clientWidth / 2;
+  const isVerticalScrollLocked = Date.now() < scrollLockUntil.value;
   scroller.scrollTo({
     left: Math.max(0, targetLeft),
-    behavior: "smooth",
+    behavior: isVerticalScrollLocked ? "auto" : "smooth",
   });
 });
 </script>

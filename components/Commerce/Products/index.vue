@@ -38,25 +38,38 @@
       <section
         v-else
         :id="rubro.link_name"
+        :data-rubro-id="rubro.id"
         class="onion-category onion-list-section"
-        :class="{ 'onion-list-section--last': rIndex === filteredCategories.length - 1 }"
+        :class="{
+          'onion-list-section--last': rIndex === filteredCategories.length - 1,
+          'onion-category--has-subbar': hasSubbar(rubro),
+        }"
       >
         <div class="onion-wrap onion-list-section__head">
           <h2 class="onion-section-title">{{ rubro.name }}</h2>
+        </div>
 
-          <!-- Quick sub-category jump pills when a rubro has multiple named subrubros -->
+        <!-- Sticky secondary subcategory pill bar pinned beneath the main category bar -->
+        <div
+          v-if="hasSubbar(rubro)"
+          class="onion-subbar"
+          role="navigation"
+          :aria-label="rubro.name"
+        >
           <div
-            v-if="getNamedSubrubros(rubro).length > 2 && !search"
-            class="onion-subnav"
-            role="navigation"
-            :aria-label="rubro.name"
+            :ref="(el) => setSubbarTrackRef(rubro.id, el)"
+            class="onion-wrap onion-subbar__track"
           >
             <a
               v-for="sub in getNamedSubrubros(rubro)"
               :key="sub.id"
               :href="`#${getSubrubroAnchor(sub)}`"
-              class="onion-subnav__pill"
-              @click.prevent="scrollTo(getSubrubroAnchor(sub))"
+              :data-subrubro="getSubrubroAnchor(sub)"
+              class="onion-subbar__pill"
+              :class="{
+                'is-active': getActiveSubrubro(rubro) === getSubrubroAnchor(sub),
+              }"
+              @click.prevent="onSelectSubrubro(rubro, sub)"
             >
               {{ sub.name }}
             </a>
@@ -71,6 +84,7 @@
             :heading="!subrubro.is_general ? subrubro.name : ''"
             heading-level="h3"
             :section-id="getSubrubroAnchor(subrubro)"
+            :data-subrubro-anchor="!subrubro.is_general ? getSubrubroAnchor(subrubro) : undefined"
             :shared-prices="getSharedSubrubroPrices(subrubro.products)"
             @on-open-selected-item-dialog="navigateToProductPage"
             @on-show-image-dialog="showImageDialog"
@@ -80,6 +94,7 @@
           <div
             v-else-if="isSlideableCarousel(subrubro)"
             :id="getSubrubroAnchor(subrubro)"
+            :data-subrubro-anchor="!subrubro.is_general ? getSubrubroAnchor(subrubro) : undefined"
             class="onion-wrap onion-subblock"
           >
             <CommerceProductsCarousel
@@ -95,6 +110,7 @@
           <div
             v-else
             :id="getSubrubroAnchor(subrubro)"
+            :data-subrubro-anchor="!subrubro.is_general ? getSubrubroAnchor(subrubro) : undefined"
             class="onion-wrap onion-subblock"
           >
             <h3 v-if="!subrubro.is_general" class="onion-subgroup-title">
@@ -133,6 +149,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from "vue";
 import { useScroller } from "@/composables/useScroller";
 import type { Commerce, Product, Rubro, Subrubro } from "~/interfaces/commerce";
 
@@ -224,8 +241,66 @@ function getNamedSubrubros(rubro: Rubro): Subrubro[] {
   return rubro.subrubros.filter((s) => !s.is_general);
 }
 
+function hasSubbar(rubro: Rubro): boolean {
+  return getNamedSubrubros(rubro).length >= 2 && !search.value?.trim();
+}
+
 function getSubrubroAnchor(subrubro: Subrubro): string {
   return subrubro.link_name || `sub-${subrubro.id}`;
+}
+
+const activeSubrubroByRubro = ref<Record<number, string>>({});
+const subbarTrackRefs = new Map<number, HTMLElement>();
+
+function setSubbarTrackRef(rubroId: number, el: Element | ComponentPublicInstance | null) {
+  if (el instanceof HTMLElement) {
+    subbarTrackRefs.set(rubroId, el);
+  } else {
+    subbarTrackRefs.delete(rubroId);
+  }
+}
+
+function getActiveSubrubro(rubro: Rubro): string {
+  const saved = activeSubrubroByRubro.value[rubro.id];
+  if (saved) return saved;
+  const first = getNamedSubrubros(rubro)[0];
+  return first ? getSubrubroAnchor(first) : "";
+}
+
+function centerSubbarPill(
+  rubroId: number,
+  anchor: string,
+  behavior: ScrollBehavior = "smooth"
+) {
+  if (!import.meta.client || !anchor) return;
+  const track = subbarTrackRefs.get(rubroId);
+  if (!track) return;
+  const activeEl = track.querySelector<HTMLElement>(
+    `[data-subrubro="${CSS.escape(anchor)}"]`
+  );
+  if (!activeEl) return;
+
+  const targetLeft =
+    activeEl.offsetLeft - track.clientWidth / 2 + activeEl.clientWidth / 2;
+  track.scrollTo({
+    left: Math.max(0, targetLeft),
+    behavior,
+  });
+}
+
+function onSelectSubrubro(rubro: Rubro, subrubro: Subrubro) {
+  const anchor = getSubrubroAnchor(subrubro);
+  if (!anchor) return;
+
+  if (rubro.link_name) {
+    activeCategory.value = rubro.link_name;
+  }
+  activeSubrubroByRubro.value[rubro.id] = anchor;
+  scrollLockUntil.value = Date.now() + 1200;
+  // Center horizontally synchronously without smooth animation so Chromium
+  // never cancels the vertical smooth scrollTo() below
+  centerSubbarPill(rubro.id, anchor, "auto");
+  scrollTo(anchor, 102);
 }
 
 const imageDialog = ref({
@@ -279,11 +354,13 @@ function updateActiveFromScroll() {
 
   const navOffset = 88;
   let currentId = sections[0]?.id ?? "";
+  let currentSection: HTMLElement | null = sections[0] ?? null;
 
   for (const section of sections) {
     const rect = section.getBoundingClientRect();
     if (rect.top <= navOffset) {
       currentId = section.id;
+      currentSection = section;
     } else {
       break;
     }
@@ -291,6 +368,31 @@ function updateActiveFromScroll() {
 
   if (currentId && activeCategory.value !== currentId) {
     activeCategory.value = currentId;
+  }
+
+  // Update active subcategory pill for the currently visible category section
+  if (currentSection?.dataset.rubroId) {
+    const rubroId = Number(currentSection.dataset.rubroId);
+    const subBlocks = currentSection.querySelectorAll<HTMLElement>(
+      "[data-subrubro-anchor]"
+    );
+    if (subBlocks.length >= 2) {
+      const subOffset = 156;
+      let currentSub = subBlocks[0]?.dataset.subrubroAnchor ?? "";
+
+      for (const block of subBlocks) {
+        if (block.getBoundingClientRect().top <= subOffset) {
+          currentSub = block.dataset.subrubroAnchor ?? currentSub;
+        } else {
+          break;
+        }
+      }
+
+      if (currentSub && activeSubrubroByRubro.value[rubroId] !== currentSub) {
+        activeSubrubroByRubro.value[rubroId] = currentSub;
+        centerSubbarPill(rubroId, currentSub);
+      }
+    }
   }
 }
 
@@ -366,34 +468,80 @@ onBeforeUnmount(() => {
   padding: 0 16px;
 }
 
-.onion-subnav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+.onion-subbar {
+  position: sticky;
+  top: 48px;
+  z-index: 25;
+  margin-top: 14px;
+  background: var(--onion-subbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--onion-line);
+  border-bottom: 1px solid var(--onion-line);
 }
 
-.onion-subnav__pill {
+.onion-subbar__track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 9px 16px;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.onion-subbar__pill {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  padding: 6px 13px;
+  height: 30px;
+  padding: 0 13px;
   border-radius: 999px;
   background: var(--onion-chip-bg);
   border: 1px solid var(--onion-chip-border);
-  font-family: var(--onion-font-display);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.1;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-family: var(--onion-font-body);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   text-decoration: none;
-  color: var(--onion-ink) !important;
-  transition: border-color 0.15s ease, color 0.15s ease,
-    background-color 0.15s ease;
+  color: var(--onion-soft) !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease,
+    color 0.16s ease, transform 0.12s ease;
 
-  &:hover {
-    border-color: var(--onion-price);
-    color: var(--onion-price) !important;
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--onion-price);
+      color: var(--onion-ink) !important;
+    }
+  }
+
+  &.is-active {
+    background: var(--onion-subbar-active-bg);
+    border-color: var(--onion-subbar-active-bg);
+    color: var(--onion-subbar-active-ink) !important;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--onion-price);
+    outline-offset: 2px;
+  }
+}
+
+/* Account for stacked sticky sub-bar (48px) beneath the main nav (52px) */
+.onion-category--has-subbar {
+  .onion-subblock,
+  :deep(.onion-spotlight) {
+    scroll-margin-top: 56px;
   }
 }
 

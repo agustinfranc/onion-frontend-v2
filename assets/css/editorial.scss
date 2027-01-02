@@ -22,6 +22,9 @@
   --onion-price: #7e412d;
   --onion-chip-bg: rgba(35, 31, 32, 0.06);
   --onion-chip-border: rgba(35, 31, 32, 0.14);
+  --onion-subbar-bg: rgba(255, 255, 255, 0.92);
+  --onion-subbar-active-bg: #7e412d;
+  --onion-subbar-active-ink: #ffffff;
 }
 
 .v-theme--dark,
@@ -34,6 +37,9 @@
   --onion-price: #fcbb7c;
   --onion-chip-bg: rgba(255, 255, 255, 0.07);
   --onion-chip-border: rgba(255, 255, 255, 0.14);
+  --onion-subbar-bg: rgba(27, 26, 27, 0.9);
+  --onion-subbar-active-bg: #fcbb7c;
+  --onion-subbar-active-ink: #231f20;
 }
 
 .v-theme--light,
@@ -46,6 +52,9 @@
   --onion-price: #7e412d;
   --onion-chip-bg: rgba(35, 31, 32, 0.06);
   --onion-chip-border: rgba(35, 31, 32, 0.14);
+  --onion-subbar-bg: rgba(255, 255, 255, 0.92);
+  --onion-subbar-active-bg: #7e412d;
+  --onion-subbar-active-ink: #ffffff;
 }
 
 /* Keep Vuetify app background synced cleanly with our editorial canvas */
@@ -72,10 +81,9 @@
   margin: 0 auto;
 }
 
-/* Smooth anchor scrolling offset for sticky nav */
+/* Smooth anchor scrolling offset for sticky main category nav (48px) */
 html {
-  scroll-padding-top: 64px;
-  scroll-behavior: smooth;
+  scroll-padding-top: 52px;
 }
 
 @media (prefers-reduced-motion: reduce) {
