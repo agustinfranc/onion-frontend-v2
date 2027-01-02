@@ -25,6 +25,19 @@
   --onion-subbar-bg: rgba(255, 255, 255, 0.92);
   --onion-subbar-active-bg: #7e412d;
   --onion-subbar-active-ink: #ffffff;
+  --onion-nav-bg: #ffffff;
+  --onion-nav-bg-rgb: 255, 255, 255;
+  --onion-nav-ink: rgba(35, 31, 32, 0.72);
+  --onion-nav-ink-hover: #231f20;
+  --onion-nav-accent: #7e412d;
+  --onion-nav-border: #e2dcda;
+  --onion-nav-shadow: 0 2px 10px rgba(35, 31, 32, 0.06);
+  --onion-nav-btn-bg: rgba(35, 31, 32, 0.05);
+  --onion-nav-btn-border: rgba(35, 31, 32, 0.14);
+  --onion-nav-btn-active-bg: rgba(126, 65, 45, 0.1);
+  --onion-nav-drawer-bg: #f7f4f2;
+  --onion-nav-input-bg: #ffffff;
+  --onion-nav-input-placeholder: rgba(35, 31, 32, 0.48);
 }
 
 .v-theme--dark,
@@ -40,6 +53,19 @@
   --onion-subbar-bg: rgba(27, 26, 27, 0.9);
   --onion-subbar-active-bg: #fcbb7c;
   --onion-subbar-active-ink: #231f20;
+  --onion-nav-bg: #231f20;
+  --onion-nav-bg-rgb: 35, 31, 32;
+  --onion-nav-ink: rgba(255, 255, 255, 0.86);
+  --onion-nav-ink-hover: #ffffff;
+  --onion-nav-accent: #fcbb7c;
+  --onion-nav-border: rgba(255, 255, 255, 0.08);
+  --onion-nav-shadow: 0 2px 14px rgba(0, 0, 0, 0.24);
+  --onion-nav-btn-bg: rgba(255, 255, 255, 0.06);
+  --onion-nav-btn-border: rgba(255, 255, 255, 0.14);
+  --onion-nav-btn-active-bg: rgba(252, 187, 124, 0.12);
+  --onion-nav-drawer-bg: #1b1819;
+  --onion-nav-input-bg: rgba(255, 255, 255, 0.08);
+  --onion-nav-input-placeholder: rgba(255, 255, 255, 0.52);
 }
 
 .v-theme--light,
@@ -55,6 +81,19 @@
   --onion-subbar-bg: rgba(255, 255, 255, 0.92);
   --onion-subbar-active-bg: #7e412d;
   --onion-subbar-active-ink: #ffffff;
+  --onion-nav-bg: #ffffff;
+  --onion-nav-bg-rgb: 255, 255, 255;
+  --onion-nav-ink: rgba(35, 31, 32, 0.72);
+  --onion-nav-ink-hover: #231f20;
+  --onion-nav-accent: #7e412d;
+  --onion-nav-border: #e2dcda;
+  --onion-nav-shadow: 0 2px 10px rgba(35, 31, 32, 0.06);
+  --onion-nav-btn-bg: rgba(35, 31, 32, 0.05);
+  --onion-nav-btn-border: rgba(35, 31, 32, 0.14);
+  --onion-nav-btn-active-bg: rgba(126, 65, 45, 0.1);
+  --onion-nav-drawer-bg: #f7f4f2;
+  --onion-nav-input-bg: #ffffff;
+  --onion-nav-input-placeholder: rgba(35, 31, 32, 0.48);
 }
 
 /* Keep Vuetify app background synced cleanly with our editorial canvas */

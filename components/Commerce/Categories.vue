@@ -161,8 +161,10 @@ watch(activeCategory, (category) => {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--onion-carbon);
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.24);
+  background: var(--onion-nav-bg);
+  border-top: 1px solid var(--onion-nav-border);
+  border-bottom: 1px solid var(--onion-nav-border);
+  box-shadow: var(--onion-nav-shadow);
 }
 
 .onion-nav__bar {
@@ -203,7 +205,7 @@ watch(activeCategory, (category) => {
   display: inline-flex;
   align-items: center;
   padding: 0 12px;
-  height: 48px;
+  height: 46px;
   font-family: var(--onion-font-display);
   font-weight: 700;
   font-size: 18px;
@@ -212,21 +214,21 @@ watch(activeCategory, (category) => {
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--onion-nav-ink);
   border-bottom: 3px solid transparent;
   transition: color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    color: #ffffff;
+    color: var(--onion-nav-ink-hover);
   }
 
   &.is-active {
-    color: var(--onion-damasco);
-    border-bottom-color: var(--onion-damasco);
+    color: var(--onion-nav-accent);
+    border-bottom-color: var(--onion-nav-accent);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--onion-damasco);
+    outline: 2px solid var(--onion-nav-accent);
     outline-offset: -3px;
   }
 }
@@ -237,7 +239,7 @@ watch(activeCategory, (category) => {
   display: flex;
   align-items: center;
   padding: 0 8px 0 10px;
-  background: var(--onion-carbon);
+  background: var(--onion-nav-bg);
 
   &::before {
     content: "";
@@ -246,7 +248,11 @@ watch(activeCategory, (category) => {
     top: 0;
     bottom: 0;
     width: 24px;
-    background: linear-gradient(90deg, rgba(35, 31, 32, 0), var(--onion-carbon));
+    background: linear-gradient(
+      90deg,
+      rgba(var(--onion-nav-bg-rgb), 0),
+      var(--onion-nav-bg)
+    );
     pointer-events: none;
   }
 }
@@ -259,22 +265,22 @@ watch(activeCategory, (category) => {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--onion-nav-btn-border);
+  background: var(--onion-nav-btn-bg);
+  color: var(--onion-nav-ink-hover);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease,
     color 0.15s ease;
 
   &:hover,
   &.is-open {
-    border-color: var(--onion-damasco);
-    color: var(--onion-damasco);
-    background: rgba(252, 187, 124, 0.12);
+    border-color: var(--onion-nav-accent);
+    color: var(--onion-nav-accent);
+    background: var(--onion-nav-btn-active-bg);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--onion-damasco);
+    outline: 2px solid var(--onion-nav-accent);
     outline-offset: 2px;
   }
 }
@@ -286,33 +292,33 @@ watch(activeCategory, (category) => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--onion-damasco);
+  background: var(--onion-nav-accent);
 }
 
 .onion-nav__search-drawer {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--onion-nav-border);
   padding: 10px 16px 12px;
-  background: #1b1819;
+  background: var(--onion-nav-drawer-bg);
 }
 
 .onion-nav__search-inner {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--onion-nav-input-bg);
+  border: 1px solid var(--onion-nav-btn-border);
   border-radius: 12px;
   padding: 0 12px;
   height: 42px;
   transition: border-color 0.15s ease;
 
   &:focus-within {
-    border-color: var(--onion-damasco);
+    border-color: var(--onion-nav-accent);
   }
 }
 
 .onion-nav__search-icon {
-  color: var(--onion-damasco);
+  color: var(--onion-nav-accent);
   flex-shrink: 0;
 }
 
@@ -322,12 +328,12 @@ watch(activeCategory, (category) => {
   border: 0;
   outline: 0;
   background: transparent;
-  color: #ffffff;
+  color: var(--onion-nav-ink-hover);
   font-family: var(--onion-font-body);
   font-size: 15px;
 
   &::placeholder {
-    color: rgba(255, 255, 255, 0.52);
+    color: var(--onion-nav-input-placeholder);
   }
 
   &::-webkit-search-cancel-button {
@@ -339,7 +345,7 @@ watch(activeCategory, (category) => {
   font-family: var(--onion-font-display);
   font-size: 16px;
   font-weight: 700;
-  color: var(--onion-damasco);
+  color: var(--onion-nav-accent);
   padding: 0 4px;
 }
 
@@ -349,12 +355,12 @@ watch(activeCategory, (category) => {
   justify-content: center;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--onion-nav-ink);
   cursor: pointer;
   padding: 2px;
 
   &:hover {
-    color: #ffffff;
+    color: var(--onion-nav-ink-hover);
   }
 }
 </style>
